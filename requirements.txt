@@ -1,0 +1,13 @@
+# Our agent
+langgraph>=0.2.0
+langchain>=0.2.0
+langchain-ollama>=0.1.0
+langchain-core>=0.2.0
+pandas>=2.0.0
+tqdm>=4.66.0
+datasets>=2.18.0
+
+# TravelPlanner evaluator dependencies
+gradio==3.50.2
+tiktoken==0.4.0
+func_timeout==4.3.5

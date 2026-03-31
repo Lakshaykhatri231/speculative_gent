@@ -1,0 +1,1174 @@
+{
+  "rollback_counts": {
+    "FlightSearch": {
+      "rollbacks": 0,
+      "total": 0
+    },
+    "AccommodationSearch": {
+      "rollbacks": 0,
+      "total": 0
+    },
+    "RestaurantSearch": {
+      "rollbacks": 0,
+      "total": 9
+    },
+    "AttractionSearch": {
+      "rollbacks": 0,
+      "total": 14
+    },
+    "GoogleDistanceMatrix": {
+      "rollbacks": 0,
+      "total": 77
+    },
+    "CitySearch": {
+      "rollbacks": 0,
+      "total": 0
+    },
+    "NotebookWrite": {
+      "rollbacks": 0,
+      "total": 38
+    },
+    "Planner": {
+      "rollbacks": 0,
+      "total": 53
+    }
+  },
+  "episodes": [
+    {
+      "query_idx": 0,
+      "tool_stats": {
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "AttractionSearch": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 132.04,
+      "constraint_score": 0.0,
+      "rollback_count": 1,
+      "speculation_hits": 5,
+      "speculation_total": 6,
+      "cache_hits": 1,
+      "cache_total": 6
+    },
+    {
+      "query_idx": 1,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 130.16,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 6,
+      "speculation_total": 6,
+      "cache_hits": 0,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 2,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 4
+        }
+      },
+      "total_time": 108.6,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 8,
+      "speculation_total": 8,
+      "cache_hits": 2,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 3,
+      "tool_stats": {
+        "AttractionSearch": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 107.59,
+      "constraint_score": 0.0,
+      "rollback_count": 1,
+      "speculation_hits": 7,
+      "speculation_total": 8,
+      "cache_hits": 0,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 4,
+      "tool_stats": {
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "RestaurantSearch": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "AttractionSearch": {
+          "rollbacks": 0,
+          "total": 2
+        }
+      },
+      "total_time": 140.81,
+      "constraint_score": 0.0,
+      "rollback_count": 1,
+      "speculation_hits": 7,
+      "speculation_total": 9,
+      "cache_hits": 5,
+      "cache_total": 10
+    },
+    {
+      "query_idx": 5,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 92.84,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 7,
+      "speculation_total": 7,
+      "cache_hits": 0,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 6,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 91.82,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 6,
+      "speculation_total": 6,
+      "cache_hits": 0,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 7,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 100.78,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 6,
+      "speculation_total": 6,
+      "cache_hits": 1,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 8,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 87.54,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 7,
+      "speculation_total": 7,
+      "cache_hits": 0,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 9,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 108.5,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 7,
+      "speculation_total": 7,
+      "cache_hits": 0,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 10,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 99.63,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 5,
+      "speculation_total": 5,
+      "cache_hits": 0,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 11,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 97.87,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 7,
+      "speculation_total": 7,
+      "cache_hits": 0,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 12,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 91.56,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 6,
+      "speculation_total": 6,
+      "cache_hits": 1,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 13,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 99.46,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 7,
+      "speculation_total": 7,
+      "cache_hits": 3,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 14,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 134.55,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 5,
+      "speculation_total": 5,
+      "cache_hits": 0,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 15,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 127.9,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 7,
+      "speculation_total": 7,
+      "cache_hits": 0,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 16,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 100.12,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 7,
+      "speculation_total": 7,
+      "cache_hits": 0,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 17,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 100.36,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 6,
+      "speculation_total": 6,
+      "cache_hits": 0,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 18,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 98.13,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 6,
+      "speculation_total": 6,
+      "cache_hits": 3,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 19,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 96.32,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 7,
+      "speculation_total": 7,
+      "cache_hits": 0,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 20,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 144.42,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 7,
+      "speculation_total": 7,
+      "cache_hits": 0,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 21,
+      "tool_stats": {
+        "Planner": {
+          "rollbacks": 0,
+          "total": 3
+        },
+        "RestaurantSearch": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 117.3,
+      "constraint_score": 0.0,
+      "rollback_count": 1,
+      "speculation_hits": 5,
+      "speculation_total": 7,
+      "cache_hits": 2,
+      "cache_total": 11
+    },
+    {
+      "query_idx": 22,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 126.74,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 7,
+      "speculation_total": 7,
+      "cache_hits": 1,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 23,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 132.31,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 6,
+      "speculation_total": 6,
+      "cache_hits": 0,
+      "cache_total": 7
+    },
+    {
+      "query_idx": 24,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 132.83,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 7,
+      "speculation_total": 7,
+      "cache_hits": 0,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 25,
+      "tool_stats": {
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "RestaurantSearch": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "AttractionSearch": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 114.54,
+      "constraint_score": 0.0,
+      "rollback_count": 1,
+      "speculation_hits": 6,
+      "speculation_total": 9,
+      "cache_hits": 5,
+      "cache_total": 11
+    },
+    {
+      "query_idx": 26,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 138.79,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 7,
+      "speculation_total": 7,
+      "cache_hits": 1,
+      "cache_total": 7
+    },
+    {
+      "query_idx": 27,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 126.23,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 7,
+      "speculation_total": 7,
+      "cache_hits": 0,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 28,
+      "tool_stats": {
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "RestaurantSearch": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "AttractionSearch": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 109.36,
+      "constraint_score": 0.0,
+      "rollback_count": 1,
+      "speculation_hits": 7,
+      "speculation_total": 10,
+      "cache_hits": 0,
+      "cache_total": 12
+    },
+    {
+      "query_idx": 29,
+      "tool_stats": {
+        "Planner": {
+          "rollbacks": 0,
+          "total": 4
+        }
+      },
+      "total_time": 173.1,
+      "constraint_score": 0.0,
+      "rollback_count": 1,
+      "speculation_hits": 3,
+      "speculation_total": 27,
+      "cache_hits": 0,
+      "cache_total": 31
+    },
+    {
+      "query_idx": 30,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 140.13,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 6,
+      "speculation_total": 6,
+      "cache_hits": 1,
+      "cache_total": 7
+    },
+    {
+      "query_idx": 31,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 141.21,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 7,
+      "speculation_total": 7,
+      "cache_hits": 3,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 32,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 144.11,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 7,
+      "speculation_total": 7,
+      "cache_hits": 4,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 33,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 139.89,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 7,
+      "speculation_total": 7,
+      "cache_hits": 0,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 34,
+      "tool_stats": {
+        "Planner": {
+          "rollbacks": 0,
+          "total": 4
+        }
+      },
+      "total_time": 173.9,
+      "constraint_score": 0.0,
+      "rollback_count": 1,
+      "speculation_hits": 4,
+      "speculation_total": 27,
+      "cache_hits": 0,
+      "cache_total": 32
+    },
+    {
+      "query_idx": 35,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 177.11,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 7,
+      "speculation_total": 7,
+      "cache_hits": 3,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 36,
+      "tool_stats": {
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "RestaurantSearch": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 154.33,
+      "constraint_score": 0.0,
+      "rollback_count": 1,
+      "speculation_hits": 6,
+      "speculation_total": 7,
+      "cache_hits": 4,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 37,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 158.07,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 6,
+      "speculation_total": 6,
+      "cache_hits": 3,
+      "cache_total": 7
+    },
+    {
+      "query_idx": 38,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "RestaurantSearch": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 174.66,
+      "constraint_score": 0.0,
+      "rollback_count": 1,
+      "speculation_hits": 5,
+      "speculation_total": 7,
+      "cache_hits": 4,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 39,
+      "tool_stats": {
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "RestaurantSearch": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "AttractionSearch": {
+          "rollbacks": 0,
+          "total": 2
+        }
+      },
+      "total_time": 132.6,
+      "constraint_score": 0.0,
+      "rollback_count": 1,
+      "speculation_hits": 7,
+      "speculation_total": 10,
+      "cache_hits": 2,
+      "cache_total": 12
+    },
+    {
+      "query_idx": 40,
+      "tool_stats": {
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 3
+        }
+      },
+      "total_time": 177.24,
+      "constraint_score": 0.0,
+      "rollback_count": 1,
+      "speculation_hits": 6,
+      "speculation_total": 7,
+      "cache_hits": 3,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 41,
+      "tool_stats": {
+        "Planner": {
+          "rollbacks": 0,
+          "total": 4
+        }
+      },
+      "total_time": 360.71,
+      "constraint_score": 0.0,
+      "rollback_count": 2,
+      "speculation_hits": 6,
+      "speculation_total": 24,
+      "cache_hits": 7,
+      "cache_total": 31
+    },
+    {
+      "query_idx": 42,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 3
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 196.65,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 8,
+      "speculation_total": 8,
+      "cache_hits": 3,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 43,
+      "tool_stats": {
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "RestaurantSearch": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "AttractionSearch": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 223.85,
+      "constraint_score": 0.0,
+      "rollback_count": 2,
+      "speculation_hits": 6,
+      "speculation_total": 10,
+      "cache_hits": 3,
+      "cache_total": 12
+    },
+    {
+      "query_idx": 44,
+      "tool_stats": {
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "AttractionSearch": {
+          "rollbacks": 0,
+          "total": 3
+        }
+      },
+      "total_time": 186.67,
+      "constraint_score": 0.0,
+      "rollback_count": 1,
+      "speculation_hits": 8,
+      "speculation_total": 10,
+      "cache_hits": 7,
+      "cache_total": 12
+    },
+    {
+      "query_idx": 45,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 176.63,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 7,
+      "speculation_total": 7,
+      "cache_hits": 1,
+      "cache_total": 7
+    },
+    {
+      "query_idx": 46,
+      "tool_stats": {
+        "Planner": {
+          "rollbacks": 0,
+          "total": 3
+        },
+        "AttractionSearch": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 213.52,
+      "constraint_score": 0.0,
+      "rollback_count": 1,
+      "speculation_hits": 5,
+      "speculation_total": 8,
+      "cache_hits": 4,
+      "cache_total": 11
+    },
+    {
+      "query_idx": 47,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 3
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 163.44,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 8,
+      "speculation_total": 8,
+      "cache_hits": 4,
+      "cache_total": 8
+    },
+    {
+      "query_idx": 48,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 177.37,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 7,
+      "speculation_total": 7,
+      "cache_hits": 0,
+      "cache_total": 7
+    },
+    {
+      "query_idx": 49,
+      "tool_stats": {
+        "GoogleDistanceMatrix": {
+          "rollbacks": 0,
+          "total": 2
+        },
+        "NotebookWrite": {
+          "rollbacks": 0,
+          "total": 1
+        },
+        "Planner": {
+          "rollbacks": 0,
+          "total": 1
+        }
+      },
+      "total_time": 174.87,
+      "constraint_score": 0.0,
+      "rollback_count": 0,
+      "speculation_hits": 7,
+      "speculation_total": 7,
+      "cache_hits": 3,
+      "cache_total": 8
+    }
+  ]
+}
