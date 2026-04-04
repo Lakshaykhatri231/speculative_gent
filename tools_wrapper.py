@@ -155,7 +155,7 @@ def _fuzzy_lookup(pattern: str) -> Optional[Any]:
 
 # ── parse_action ──────────────────────────────────────────────────────────────
 def parse_action(action_str: str) -> Tuple[Optional[str], Optional[str]]:
-    match = re.match(r"^(\w+)\[(.+)\]$", action_str.strip())
+    match = re.match(r"^(\w+)\[(.+)\]", action_str.strip())
     if match:
         return match.group(1), match.group(2)
     return None, None
@@ -285,6 +285,145 @@ def execute_tool(action_str: str, notebook: dict) -> str:
             )
     except Exception as e:
         return f"Error executing {action_type}: {str(e)}"
+
+def _parse_tool_result_to_entries(action_type: str, action_arg: str, result: str) -> list:
+    """
+    Parses raw tool result string into a list of structured dicts.
+    Each dict is tagged with a category so generate_final_plan can read
+    notebook categories directly instead of ref_info.
+    """
+    entries = []
+    if not result or not isinstance(result, str):
+        return entries
+
+    lines = result.strip().split("\n")
+
+    if action_type == "FlightSearch":
+        for line in lines:
+            if "Flight Number" not in line and "F" not in line:
+                continue
+            entry = {"category": "flight"}
+            # Flight Number
+            m = re.search(r"Flight Number[:\s]+([A-Z0-9]+)", line)
+            if not m:
+                m = re.search(r"\b(F\d{6,8})\b", line)
+            entry["number"] = m.group(1) if m else ""
+
+            # Price
+            m = re.search(r"\$?(\d+\.?\d*)", line)
+            entry["price"] = float(m.group(1)) if m else 0.0
+
+            # Origin and dest
+            m = re.search(r"from ([A-Za-z\s]+) to ([A-Za-z\s]+),", line)
+            if m:
+                entry["origin"] = m.group(1).strip()
+                entry["dest"]   = m.group(2).strip()
+            else:
+                parts = [p.strip() for p in action_arg.split(",")]
+                entry["origin"] = parts[0] if len(parts) > 0 else ""
+                entry["dest"]   = parts[1] if len(parts) > 1 else ""
+
+            # Departure and arrival times
+            m = re.search(r"Departure Time[:\s]+([0-9:]+)", line)
+            entry["dep_time"] = m.group(1) if m else ""
+
+            m = re.search(r"Arrival Time[:\s]+([0-9:]+)", line)
+            entry["arr_time"] = m.group(1) if m else ""
+
+            # Date
+            m = re.search(r"(\d{4}-\d{2}-\d{2})", line)
+            entry["date"] = m.group(1) if m else ""
+
+            if entry["number"]:  # only append if we found a real flight number
+                entries.append(entry)
+
+    elif action_type == "AccommodationSearch":
+        current = {}
+        for line in lines:
+            if line.startswith("NAME:"):
+                if current:
+                    entries.append(current)
+                current = {"category": "hotel"}
+                current["name"] = line.replace("NAME:", "").strip()
+            elif "price:" in line.lower() and current:
+                m = re.search(r"price:\s*([0-9.]+)", line, re.IGNORECASE)
+                current["price"] = float(m.group(1)) if m else 0.0
+            elif "room type:" in line.lower() and current:
+                m = re.search(r"room type:\s*(.+)", line, re.IGNORECASE)
+                current["room_type"] = m.group(1).strip() if m else ""
+            elif "minimum nights:" in line.lower() and current:
+                m = re.search(r"minimum nights:\s*([0-9.]+)", line, re.IGNORECASE)
+                current["min_nights"] = int(float(m.group(1))) if m else 1
+            elif "city:" in line.lower() and current:
+                m = re.search(r"city:\s*(.+)", line, re.IGNORECASE)
+                current["city"] = m.group(1).strip() if m else ""
+        if current:
+            entries.append(current)
+        # set defaults for any missing fields
+        for e in entries:
+            e.setdefault("price", 0.0)
+            e.setdefault("room_type", "")
+            e.setdefault("min_nights", 1)
+            e.setdefault("city", action_arg.strip())
+
+    elif action_type == "RestaurantSearch":
+        current = {}
+        for line in lines:
+            if line.startswith("Name:"):
+                if current:
+                    entries.append(current)
+                current = {"category": "restaurant"}
+                current["name"] = line.replace("Name:", "").strip()
+            elif "city:" in line.lower() and current:
+                m = re.search(r"city:\s*(.+)", line, re.IGNORECASE)
+                current["city"] = m.group(1).strip() if m else action_arg.strip()
+            elif "cuisines:" in line.lower() and current:
+                m = re.search(r"cuisines:\s*(.+)", line, re.IGNORECASE)
+                current["cuisines"] = m.group(1).strip() if m else ""
+        if current:
+            entries.append(current)
+        for e in entries:
+            e.setdefault("city", action_arg.strip())
+            e.setdefault("cuisines", "")
+
+    elif action_type == "AttractionSearch":
+        current = {}
+        for line in lines:
+            if line.startswith("Name:"):
+                if current:
+                    entries.append(current)
+                current = {"category": "attraction"}
+                current["name"] = line.replace("Name:", "").strip()
+            elif "city:" in line.lower() and current:
+                m = re.search(r"city:\s*(.+)", line, re.IGNORECASE)
+                current["city"] = m.group(1).strip() if m else action_arg.strip()
+        if current:
+            entries.append(current)
+        for e in entries:
+            e.setdefault("city", action_arg.strip())
+
+    elif action_type == "GoogleDistanceMatrix":
+        # entire result is one entry
+        entry = {"category": "distance"}
+        parts = [p.strip() for p in action_arg.split(",")]
+        entry["origin"] = parts[0] if len(parts) > 0 else ""
+        entry["dest"]   = parts[1] if len(parts) > 1 else ""
+        entry["mode"]   = parts[2] if len(parts) > 2 else ""
+
+        m = re.search(r"duration:\s*([^,]+)", result, re.IGNORECASE)
+        entry["duration"] = m.group(1).strip() if m else ""
+
+        m = re.search(r"distance:\s*([^,]+)", result, re.IGNORECASE)
+        entry["distance"] = m.group(1).strip() if m else ""
+
+        m = re.search(r"cost:\s*([0-9.]+)", result, re.IGNORECASE)
+        entry["cost"] = float(m.group(1)) if m else 0.0
+
+        entries.append(entry)
+
+    return entries
+
+
 
 
 # ── Name index + snap ─────────────────────────────────────────────────────────
@@ -522,6 +661,8 @@ def generate_final_plan(notebook: dict, query: str, llm, days: int = 3,
     - Post-processes to fix transport conflicts.
     - Snaps all names to exact DB values.
     """
+
+    print(f"[GENERATE_PLAN] notebook categories: flights={len(notebook.get('flights',[]))}, hotels={len(notebook.get('hotels',[]))}, restaurants={len(notebook.get('restaurants',[]))}, attractions={len(notebook.get('attractions',[]))}, distances={len(notebook.get('distances',[]))}", flush=True)
     flights       = []
     hotels        = []
     restaurants   = []
@@ -538,19 +679,30 @@ def generate_final_plan(notebook: dict, query: str, llm, days: int = 3,
 
     num_flight_legs = flight_multipliers.get(days, 2)
 
-    # Find cheapest flight price from ref_info
+    # Find cheapest flight price from notebook
     cheapest_flight = 999999
-    for key, val in _current_ref_info.items():
-        if "flight" not in key.lower() or not isinstance(val, list):
-            continue
-        for f in val:
-            if isinstance(f, dict) and "Price" in f:
-                try:
-                    p = float(f["Price"])
-                    if p < cheapest_flight:
-                        cheapest_flight = p
-                except Exception:
-                    pass
+    for f in notebook.get("flights", []):
+        try:
+            p = float(f.get("price", 999999))
+            if p < cheapest_flight:
+                cheapest_flight = p
+        except Exception:
+            pass
+
+    # Fallback to ref_info if notebook has no flights yet
+    if cheapest_flight == 999999:
+        print("[tools_wrapper] cheapest flight not in notebook — falling back to ref_info for budget calc", flush=True)
+        for key, val in _current_ref_info.items():
+            if "flight" not in key.lower() or not isinstance(val, list):
+                continue
+            for f in val:
+                if isinstance(f, dict) and "Price" in f:
+                    try:
+                        p = float(f["Price"])
+                        if p < cheapest_flight:
+                            cheapest_flight = p
+                    except Exception:
+                        pass
 
     if cheapest_flight == 999999:
         cheapest_flight = 0
@@ -562,74 +714,133 @@ def generate_final_plan(notebook: dict, query: str, llm, days: int = 3,
 
 
 
-    # ── Collect data from ref_info ────────────────────────────────────────────
-    for key, val in _current_ref_info.items():
-        key_lower = key.lower()
+    # ── Collect data from notebook categories (primary source) ────────────────
+    nights_needed = days - 1
 
-        if "flight" in key_lower and isinstance(val, list):
-            for f in val[:4]:
-                if isinstance(f, dict) and "Flight Number" in f:
-                    flights.append(
-                        f"  {f['Flight Number']}, ${f.get('Price', '?')}, "
-                        f"from {f.get('OriginCityName', '?')} to {f.get('DestCityName', '?')}, "
-                        f"Departure Time: {f.get('DepTime', '?')}, "
-                        f"Arrival Time: {f.get('ArrTime', '?')}, "
-                        f"Date: {f.get('FlightDate', '?')}"
-                    )
-        elif "flight" in key_lower and isinstance(val, str) and "no flight" in val.lower():
-            flights.append(f"  NOTE: {key} — {val} (use self-driving instead)")
+    # Flights
+    for f in notebook.get("flights", []):
+        flights.append(
+            f"  {f.get('number','?')}, ${f.get('price','?')}, "
+            f"from {f.get('origin','?')} to {f.get('dest','?')}, "
+            f"Departure Time: {f.get('dep_time','?')}, "
+            f"Arrival Time: {f.get('arr_time','?')}, "
+            f"Date: {f.get('date','?')}"
+        )
 
-        elif "accommodation" in key_lower and isinstance(val, list):
-            nights_needed = days - 1
-            affordable_hotels = []
-            all_hotels = []
-            for h in val[:10]:
-                if isinstance(h, dict) and "NAME" in h:
-                    try:
-                        min_nights = int(float(h.get("minimum nights", 1)))
-                    except Exception:
-                        min_nights = 1
-                    try:
-                        price = float(h.get("price", 999999))
-                    except Exception:
-                        price = 999999
-                    hotel_str = (
-                        f"  {h['NAME']}, {h.get('city', '?')} "
-                        f"(${h.get('price', '?')}/night, "
-                        f"{h.get('room type', '?')}, "
-                        f"min {min_nights} nights)"
-                    )
-                    if min_nights <= nights_needed:
-                        all_hotels.append((price, hotel_str))
-                        if price <= max_hotel_price_night:
-                            affordable_hotels.append((price, hotel_str))
+    # Hotels — same budget filtering logic as before
+    affordable_hotels = []
+    all_hotels = []
+    for h in notebook.get("hotels", []):
+        min_nights = h.get("min_nights", 1)
+        price      = h.get("price", 999999)
+        hotel_str  = (
+            f"  {h.get('name','?')}, {h.get('city','?')} "
+            f"(${price}/night, "
+            f"{h.get('room_type','?')}, "
+            f"min {min_nights} nights)"
+        )
+        if min_nights <= nights_needed:
+            all_hotels.append((price, hotel_str))
+            if price <= max_hotel_price_night:
+                affordable_hotels.append((price, hotel_str))
+    chosen = affordable_hotels if affordable_hotels else all_hotels
+    chosen.sort(key=lambda x: x[0])
+    hotels.extend([h[1] for h in chosen])
 
-            # Use affordable hotels if any exist, otherwise fall back to cheapest
-            chosen = affordable_hotels if affordable_hotels else all_hotels
-            chosen.sort(key=lambda x: x[0])  # sort by price ascending
-            hotels.extend([h[1] for h in chosen])
+    # Restaurants
+    seen = set()
+    for r in notebook.get("restaurants", [])[:max_restaurants]:
+        entry = f"  {r.get('name','?')}, {r.get('city','?')}"
+        if entry not in seen:
+            restaurants.append(entry)
+            seen.add(entry)
 
-        elif "restaurant" in key_lower and isinstance(val, list):
-            seen = set()
-            for r in val[:max_restaurants]:
-                if isinstance(r, dict) and "Name" in r:
-                    entry = f"  {r['Name']}, {r.get('City', '?')}"
-                    if entry not in seen:
-                        restaurants.append(entry)
-                        seen.add(entry)
+    # Attractions
+    for a in notebook.get("attractions", [])[:max_attractions]:
+        attractions.append(f"  {a.get('name','?')}, {a.get('city','?')}")
 
-        elif "attraction" in key_lower and isinstance(val, list):
-            for a in val[:max_attractions]:
-                if isinstance(a, dict) and "Name" in a:
-                    attractions.append(f"  {a['Name']}, {a.get('City', '?')}")
+    # Distances
+    for d in notebook.get("distances", []):
+        distance_info.append(
+            f"  {d.get('mode','?').capitalize()} from {d.get('origin','?')} "
+            f"to {d.get('dest','?')}: {d.get('mode','?')}, "
+            f"from {d.get('origin','?')} to {d.get('dest','?')}, "
+            f"duration: {d.get('duration','?')}, "
+            f"distance: {d.get('distance','?')}, "
+            f"cost: {d.get('cost','?')}"
+        )
 
-        elif ("self-driving" in key_lower or "taxi" in key_lower) and isinstance(val, str):
-            distance_info.append(f"  {key}: {val}")
+    # ── Fallback to ref_info for any category missing from notebook ───────────
+    if not flights:
+        print("[tools_wrapper] notebook has no flights — falling back to ref_info", flush=True)
+        for key, val in _current_ref_info.items():
+            if "flight" in key.lower() and isinstance(val, list):
+                for f in val[:4]:
+                    if isinstance(f, dict) and "Flight Number" in f:
+                        flights.append(
+                            f"  {f['Flight Number']}, ${f.get('Price','?')}, "
+                            f"from {f.get('OriginCityName','?')} to {f.get('DestCityName','?')}, "
+                            f"Departure Time: {f.get('DepTime','?')}, "
+                            f"Arrival Time: {f.get('ArrTime','?')}, "
+                            f"Date: {f.get('FlightDate','?')}"
+                        )
+            elif "flight" in key.lower() and isinstance(val, str) and "no flight" in val.lower():
+                flights.append(f"  NOTE: {key} — {val} (use self-driving instead)")
 
-    # ── Fallback: if ref_info is empty, warn and use minimal notebook data ────
-    if not flights and not hotels and not restaurants:
-        print("[tools_wrapper] WARNING: ref_info is empty — plan will be based on "
-              "notebook only. Quality will be low. Check STEP 1 of debug_plan.py.")
+    if not hotels:
+        print("[tools_wrapper] notebook has no hotels — falling back to ref_info", flush=True)
+        for key, val in _current_ref_info.items():
+            if "accommodation" in key.lower() and isinstance(val, list):
+                for h in val[:10]:
+                    if isinstance(h, dict) and "NAME" in h:
+                        try:
+                            min_nights = int(float(h.get("minimum nights", 1)))
+                        except Exception:
+                            min_nights = 1
+                        try:
+                            price = float(h.get("price", 999999))
+                        except Exception:
+                            price = 999999
+                        hotel_str = (
+                            f"  {h['NAME']}, {h.get('city','?')} "
+                            f"(${h.get('price','?')}/night, "
+                            f"{h.get('room type','?')}, "
+                            f"min {min_nights} nights)"
+                        )
+                        if min_nights <= nights_needed:
+                            all_hotels.append((price, hotel_str))
+                            if price <= max_hotel_price_night:
+                                affordable_hotels.append((price, hotel_str))
+                chosen = affordable_hotels if affordable_hotels else all_hotels
+                chosen.sort(key=lambda x: x[0])
+                hotels.extend([h[1] for h in chosen])
+
+    if not restaurants:
+        print("[tools_wrapper] notebook has no restaurants — falling back to ref_info", flush=True)
+        for key, val in _current_ref_info.items():
+            if "restaurant" in key.lower() and isinstance(val, list):
+                seen = set()
+                for r in val[:max_restaurants]:
+                    if isinstance(r, dict) and "Name" in r:
+                        entry = f"  {r['Name']}, {r.get('City','?')}"
+                        if entry not in seen:
+                            restaurants.append(entry)
+                            seen.add(entry)
+
+    if not attractions:
+        print("[tools_wrapper] notebook has no attractions — falling back to ref_info", flush=True)
+        for key, val in _current_ref_info.items():
+            if "attraction" in key.lower() and isinstance(val, list):
+                for a in val[:max_attractions]:
+                    if isinstance(a, dict) and "Name" in a:
+                        attractions.append(f"  {a['Name']}, {a.get('City','?')}")
+
+    if not distance_info:
+        print("[tools_wrapper] notebook has no distances — falling back to ref_info", flush=True)
+        for key, val in _current_ref_info.items():
+            if ("self-driving" in key.lower() or "taxi" in key.lower()) and isinstance(val, str):
+                distance_info.append(f"  {key}: {val}")
+
 
     flights_text     = "\n".join(flights)       or "  No flights found — use self-driving"
     hotels_text      = "\n".join(hotels)        or "  No hotels found"
@@ -648,24 +859,40 @@ def generate_final_plan(notebook: dict, query: str, llm, days: int = 3,
         for f in flights
     ) if org and dest else False
 
-        # Build per-leg flight index
+    # Build per-leg flight index from notebook
     flight_legs = {}
-    for key, val in _current_ref_info.items():
-        if "flight" not in key.lower() or not isinstance(val, list):
-            continue
-        for f in val:
-            if isinstance(f, dict) and "Flight Number" in f:
-                orig_name = f.get("OriginCityName", "").strip()
-                dest_name = f.get("DestCityName", "").strip()
-                if orig_name and dest_name:
-                    leg_key = (orig_name.lower(), dest_name.lower())
-                    if leg_key not in flight_legs:
-                        flight_legs[leg_key] = (
-                            f"Flight Number: {f.get('Flight Number','')}, "
-                            f"from {orig_name} to {dest_name}, "
-                            f"Departure Time: {f.get('DepTime','')}, "
-                            f"Arrival Time: {f.get('ArrTime','')}"
-                        )
+    for f in notebook.get("flights", []):
+        orig_name = f.get("origin", "").strip()
+        dest_name = f.get("dest", "").strip()
+        if orig_name and dest_name:
+            leg_key = (orig_name.lower(), dest_name.lower())
+            if leg_key not in flight_legs:
+                flight_legs[leg_key] = (
+                    f"Flight Number: {f.get('number','')}, "
+                    f"from {orig_name} to {dest_name}, "
+                    f"Departure Time: {f.get('dep_time','')}, "
+                    f"Arrival Time: {f.get('arr_time','')}"
+                )
+
+    # Fallback to ref_info if notebook has no flights
+    if not flight_legs:
+        print("[tools_wrapper] flight_legs not in notebook — falling back to ref_info for transport rule", flush=True)
+        for key, val in _current_ref_info.items():
+            if "flight" not in key.lower() or not isinstance(val, list):
+                continue
+            for f in val:
+                if isinstance(f, dict) and "Flight Number" in f:
+                    orig_name = f.get("OriginCityName", "").strip()
+                    dest_name = f.get("DestCityName", "").strip()
+                    if orig_name and dest_name:
+                        leg_key = (orig_name.lower(), dest_name.lower())
+                        if leg_key not in flight_legs:
+                            flight_legs[leg_key] = (
+                                f"Flight Number: {f.get('Flight Number','')}, "
+                                f"from {orig_name} to {dest_name}, "
+                                f"Departure Time: {f.get('DepTime','')}, "
+                                f"Arrival Time: {f.get('ArrTime','')}"
+                            )
 
     if flight_legs:
         leg_instructions = "\n".join(

@@ -27,6 +27,7 @@ TARGET_MODEL        = "qwen2.5:7b-instruct-q4_K_M"  # strong — verifies steps
 K_STEPS        = 4    # fixed number of speculation steps (no DSP dynamic k)
 MAX_STEPS      = 30    # max total steps before forcing plan generation
 RISK_THRESHOLD = 0.4   # above this → synchronous verification (Sherlock)
+MIN_CATEGORIES_FILLED = 5
 
 # ── Experiment settings ───────────────────────────────────────────────────────
 N_QUERIES = 50  # number of validation queries to run

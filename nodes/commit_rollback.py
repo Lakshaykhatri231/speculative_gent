@@ -8,11 +8,12 @@ import json
 import time
 from state import AgentState
 from tools_wrapper import (execute_tool, parse_action, generate_final_plan,
-                           parse_plan_to_days, set_query_context)
+                           parse_plan_to_days, set_query_context,
+                           _parse_tool_result_to_entries)
 from llm_clients import target_llm, _count_tokens
-from config import MAX_STEPS
+from config import MAX_STEPS, MIN_CATEGORIES_FILLED
 
-MIN_NOTEBOOK_ENTRIES = 6
+
 
 CORRECT_STEP_PROMPT = """You are a travel planning agent collecting information.
 
@@ -37,19 +38,17 @@ Reply with EXACTLY this action on the first line and nothing else:
 
 
 def _should_allow_planner(notebook: dict, days: int, step_n: int) -> bool:
-    entries = len(notebook.get("__entries__", []))
-    return entries >= MIN_NOTEBOOK_ENTRIES or step_n >= MAX_STEPS - 3
+    filled_categories = sum(1 for key in ("flights", "hotels", "restaurants", "attractions", "distances")
+                            if len(notebook.get(key, [])) > 0)
+    return filled_categories >= MIN_CATEGORIES_FILLED or step_n >= MAX_STEPS - 3
 
 
 def _get_fallback_action(notebook: dict, query: str, days: int,
                          org: str, dest: str) -> str:
-    entries = notebook.get("__entries__", [])
-    descs   = [e.get("desc", "").lower() for e in entries]
-
-    has_flight     = any("flight" in d for d in descs)
-    has_hotel      = any("hotel" in d or "accommodation" in d for d in descs)
-    has_restaurant = any("restaurant" in d or "food" in d for d in descs)
-    has_attraction = any("attraction" in d for d in descs)
+    has_flight     = len(notebook.get("flights",     [])) > 0
+    has_hotel      = len(notebook.get("hotels",      [])) > 0
+    has_restaurant = len(notebook.get("restaurants", [])) > 0
+    has_attraction = len(notebook.get("attractions", [])) > 0
 
     if not has_flight and org and dest:
         return f"FlightSearch[{org}, {dest}, 2022-03-10]"
@@ -112,10 +111,17 @@ def commit_rollback_node(state: AgentState) -> dict:
     except Exception:
         notebook = {}
 
-    nb_count = len(notebook.get("__entries__", []))
-    print(f"[CR_ENTER] step_n={step_n}, days={days}, notebook_entries={nb_count}, rollback={rollback}", flush=True)  
+    for key in ("flights", "hotels", "restaurants", "attractions", "distances"):
+        notebook.setdefault(key, [])
 
-    print(f"[CR_ENTER] rollback={rollback}, type={type(rollback)}", flush=True)  
+    flights_count     = len(notebook.get("flights",     []))
+    hotels_count      = len(notebook.get("hotels",      []))
+    restaurants_count = len(notebook.get("restaurants", []))
+    attractions_count = len(notebook.get("attractions", []))
+    distances_count   = len(notebook.get("distances",   []))
+    print(f"[CR_ENTER] step_n={step_n}, days={days}, rollback={rollback}", flush=True)
+    print(f"[CR_ENTER] notebook categories: flights={flights_count}, hotels={hotels_count}, restaurants={restaurants_count}, attractions={attractions_count}, distances={distances_count}", flush=True)
+    print(f"[CR_ENTER] rollback={rollback}, type={type(rollback)}", flush=True)
 
     hits           = state.get("speculation_hits",  0)
     total          = state.get("speculation_total", 0)
@@ -158,6 +164,22 @@ def commit_rollback_node(state: AgentState) -> dict:
                 step_n += 1
                 total  += 1
                 notebook["_last_result"] = fallback_result
+                fallback_type, fallback_arg = parse_action(fallback)
+                if fallback_type not in ("NotebookWrite", "Planner") and fallback_result:
+                    new_entries = _parse_tool_result_to_entries(fallback_type, fallback_arg, fallback_result)
+                    category_map = {
+                        "flight":     "flights",
+                        "hotel":      "hotels",
+                        "restaurant": "restaurants",
+                        "attraction": "attractions",
+                        "distance":   "distances",
+                    }
+                    for entry in new_entries:
+                        cat = entry.get("category", "")
+                        notebook_key = category_map.get(cat)
+                        if notebook_key:
+                            notebook[notebook_key].append(entry)
+                    print(f"[AUTO_COMMIT_FALLBACK] {fallback_type} produced {len(new_entries)} structured entries", flush=True)
                 continue
 
             # Enough data — generate plan
@@ -182,21 +204,28 @@ def commit_rollback_node(state: AgentState) -> dict:
             step, result, notebook, scratchpad, step_n, step_times,
             start_time, hits, total
         )
-        # Auto-write every tool result to notebook
+        # Auto-write every tool result to notebook as structured entries
         if action_type not in ("NotebookWrite", "Planner") and result:
-            entries = notebook.get("__entries__", [])
-            entries.append({
-                "desc": f"{action_type}[{action_arg}]",
-                "data": str(result)[:500]
-            })
-            notebook["__entries__"] = entries
+            new_entries = _parse_tool_result_to_entries(action_type, action_arg, result)
+            category_map = {
+                "flight":     "flights",
+                "hotel":      "hotels",
+                "restaurant": "restaurants",
+                "attraction": "attractions",
+                "distance":   "distances",
+            }
+            for entry in new_entries:
+                cat = entry.get("category", "")
+                notebook_key = category_map.get(cat)
+                if notebook_key:
+                    notebook[notebook_key].append(entry)
+            print(f"[AUTO_COMMIT] {action_type} produced {len(new_entries)} structured entries", flush=True)
 
 
-    nb_count_after = len(notebook.get("__entries__", []))
-    min_needed = MIN_NOTEBOOK_ENTRIES
-    print(f"[CR_AFTER_LOOP] step_n={step_n}, notebook_entries={nb_count_after}, finished={finished}", flush=True)
-    print(f"[CR_PROACTIVE] entries={nb_count_after}, min_needed={min_needed}, days={days}, allow={_should_allow_planner(notebook, days, step_n)}", flush=True)
-        
+    filled_categories = sum(1 for key in ("flights", "hotels", "restaurants", "attractions", "distances")
+                            if len(notebook.get(key, [])) > 0)
+    print(f"[CR_AFTER_LOOP] step_n={step_n}, filled_categories={filled_categories}/5, finished={finished}", flush=True)
+    print(f"[CR_PROACTIVE] filled_categories={filled_categories}, min_needed={MIN_CATEGORIES_FILLED}, days={days}, allow={_should_allow_planner(notebook, days, step_n)}", flush=True)
 
     # ── PROACTIVE PLAN TRIGGER ────────────────────────────────────────────────
     if not finished and not rollback:
@@ -225,17 +254,18 @@ def commit_rollback_node(state: AgentState) -> dict:
     
         print(f"[ROLLBACK] forcing T to execute failed step: {failed_step}", flush=True)
 
-        nb_count   = len(notebook.get("__entries__", []))
-        min_needed = MIN_NOTEBOOK_ENTRIES
+        filled_categories = sum(1 for key in ("flights", "hotels", "restaurants", "attractions", "distances")
+                                if len(notebook.get(key, [])) > 0)
+        min_needed = MIN_CATEGORIES_FILLED
         pw = (f"⚠️ DO NOT call Planner yet — collect more information first "
-              f"({nb_count}/{min_needed} entries)."
-              if nb_count < min_needed
+              f"({filled_categories}/{min_needed} categories filled)."
+              if filled_categories < min_needed
               else "✅ You may call Planner now.")
 
         prompt = CORRECT_STEP_PROMPT.format(
             query=state["query"][:300],
             scratchpad=scratchpad[-800:],
-            notebook_count=nb_count,
+            notebook_count=filled_categories,
             min_needed=min_needed,
             planner_warning=pw,
             failed_step=failed_step, 
@@ -246,8 +276,7 @@ def commit_rollback_node(state: AgentState) -> dict:
         print(f"{prompt}", flush=True)
         print(f"[T_CORRECTION_PROMPT] scratchpad tail T sees (last 800 chars as it gets this part of scratchpad):", flush=True)
         print(f"'{scratchpad[-800:]}'", flush=True)
-        print(f"[T_CORRECTION_PROMPT] notebook entries T knows about: {nb_count}", flush=True)
-        print(f"[T_CORRECTION_PROMPT] notebook entry descriptions: {[e.get('desc','') for e in notebook.get('__entries__', [])]}", flush=True)
+        print(f"[T_CORRECTION_PROMPT] notebook categories filled: flights={len(notebook.get('flights',[]))}, hotels={len(notebook.get('hotels',[]))}, restaurants={len(notebook.get('restaurants',[]))}, attractions={len(notebook.get('attractions',[]))}, distances={len(notebook.get('distances',[]))}", flush=True)
 
         try:
             resp = target_llm.invoke(prompt)
@@ -270,13 +299,21 @@ def commit_rollback_node(state: AgentState) -> dict:
                 correct_result = execute_tool(correct_action, notebook)
 
                 if action_type not in ("NotebookWrite", "Planner") and correct_result:
-                    entries = notebook.get("__entries__", [])
-                    entries.append({
-                        "desc": f"{action_type}[{action_arg}]",
-                        "data": str(correct_result)[:500]
-                    })
-                    notebook["__entries__"] = entries
+                    new_entries = _parse_tool_result_to_entries(action_type, action_arg, correct_result)
+                    category_map = {
+                        "flight":     "flights",
+                        "hotel":      "hotels",
+                        "restaurant": "restaurants",
+                        "attraction": "attractions",
+                        "distance":   "distances",
+                    }
+                    for entry in new_entries:
+                        cat = entry.get("category", "")
+                        notebook_key = category_map.get(cat)
+                        if notebook_key:
+                            notebook[notebook_key].append(entry)
                     notebook["_last_result"] = correct_result
+                    print(f"[AUTO_COMMIT_ROLLBACK] {action_type} produced {len(new_entries)} structured entries", flush=True)
 
                 scratchpad, step_n, step_times, hits, total = _commit_step(
                     correct_action, correct_result, notebook,
