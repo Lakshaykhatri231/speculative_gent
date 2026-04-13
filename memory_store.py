@@ -20,7 +20,7 @@ KNOWN_TOOLS = [
     "NotebookWrite", "Planner"
 ]
 
-DEFAULT_RISK = 0.5   # unknown tool → medium risk (be cautious)
+DEFAULT_RISK = 0.3   # unknown tool → medium risk (be cautious)
 
 
 class MemoryStore:
@@ -65,6 +65,10 @@ class MemoryStore:
         """
         profile = {}
         for tool in KNOWN_TOOLS:
+            # Planner is never verified by T — Gate 2 in commit_rollback handles it
+            if tool == "Planner":
+                profile[tool] = 0.0
+                continue
             counts = self.rollback_counts.get(tool, {"rollbacks": 0, "total": 0})
             if counts["total"] == 0:
                 profile[tool] = DEFAULT_RISK

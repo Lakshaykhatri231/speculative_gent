@@ -11,28 +11,47 @@ from risk import order_by_risk
 from config import K_STEPS, MIN_CATEGORIES_FILLED
 
 
-APPROX_PROMPT = """You are a travel planning agent.
+APPROX_PROMPT = """You are a travel planning agent. Your job is to predict the next most useful tool actions to collect travel information.
 
+IMPORTANT RULES:
+- Only call tools from the Available tools list
+- Fill in the correct origin, destination, and date from the Trip details
+- Do not add extra arguments, dates, or parameters inside brackets
+- Output exactly {k} actions, no more, no less
+
+CORRECT FORMAT EXAMPLES:
+example 1: FlightSearch[OriginCity, DestCity, YYYY-MM-DD]
+example 2: AccommodationSearch[DestCity]
+example 3: RestaurantSearch[DestCity]
+example 4: AttractionSearch[DestCity]
+example 5: GoogleDistanceMatrix[OriginCity, DestCity, self-driving]
+example 6: Planner[full natural language travel query goes here]
+
+these are only examples that shows correct format and arguments for various action calls.
+
+Now complete the real task:
 Travel query: {query}
+Trip details: from {org} to {dest}, date {date_first}
 
 {planner_warning}
 
-Predict the next {k} most useful actions to collect travel information.
-Choose freely from the available tools below based on what information is still needed.
-
-Available tools (ONLY these, no others):
+Available tools:
 {tools_str}
 
-Output exactly {k} lines in this format:
+Predict the next {k} most useful actions from the "Available tools" list only:
 Action 1: ToolName[args]
-Action 2: ToolName[args]"""
+Action 2: ToolName[args]
+....
+
+
+"""
 
 
 
 
 
 def parse_k_actions(text: str, k: int, org: str = "", dest: str = "",
-                    already_done_tools_unique:set=None) -> list:
+                    already_done_tools_unique:set=None, query: str = "") -> list:
     """Extract k action strings from model output."""
     already_done_tools_unique = already_done_tools_unique or set()
     
@@ -48,10 +67,17 @@ def parse_k_actions(text: str, k: int, org: str = "", dest: str = "",
             if bracket_end != -1:
                 action = action[:bracket_end + 1]
 
+            # Handle empty brackets
+            if action.endswith('[]'):
+                tool_name = action.split('[')[0].strip()
+                if tool_name == "Planner":
+                     action = f"Planner[{query[:50]}]"
+                else:
+                    # empty brackets on data tools means broken prediction — drop it
+                    continue    
 
-            # Stop collecting when model signals it is done
-            if action.upper() == "DONE":
-                break
+
+            
             
             # Skip if tool type already done
             tool_name = action.split("[")[0].strip()
@@ -116,13 +142,13 @@ def approximation_node(state: AgentState) -> dict:
     date_first = dates[0] if dates else "2022-03-10"
 
     all_tools = [
-        ("FlightSearch",         f"FlightSearch[{org}, {dest}, {date_first}]"),
-        ("AccommodationSearch",  f"AccommodationSearch[{dest}]"),
-        ("RestaurantSearch",     f"RestaurantSearch[{dest}]"),
-        ("AttractionSearch",     f"AttractionSearch[{dest}]"),
-        ("GoogleDistanceMatrix", f"GoogleDistanceMatrix[{org}, {dest}, self-driving]"),
-        ("Planner",              f"Planner[{state['query']}]"),
-    ]
+    ("FlightSearch",         "FlightSearch[origin, destination, date]"),
+    ("AccommodationSearch",  "AccommodationSearch[city]"),
+    ("RestaurantSearch",     "RestaurantSearch[city]"),
+    ("AttractionSearch",     "AttractionSearch[city]"),
+    ("GoogleDistanceMatrix", "GoogleDistanceMatrix[origin, destination, self-driving]"),
+    ("Planner",              "Planner[your travel query]"),
+]
 
     remaining_tools = [
         tool_str for tool_name, tool_str in all_tools
@@ -139,6 +165,9 @@ def approximation_node(state: AgentState) -> dict:
         k=remaining_k,
         planner_warning=planner_warning,
         tools_str=tools_str,
+        org=org,
+        dest=dest,
+        date_first=date_first,
     )
 
     print(f"[APPROX_PROMPT] step_n={step_n}", flush=True)
@@ -153,18 +182,10 @@ def approximation_node(state: AgentState) -> dict:
         response.content, remaining_k,
         org=org, dest=dest,
         already_done_tools_unique=already_done_tools_unique, 
+        query=state["query"],
     )
 
-    # Pre-verification gate — drop premature Planner calls before they reach T
-    if filled_categories < MIN_CATEGORIES_FILLED:
-        filtered_steps = []
-        for step in speculated_steps:
-            tool_name = step.split("[")[0].strip()
-            if tool_name == "Planner":
-                print(f"[PLANNER_GATE] dropping premature Planner call — only {filled_categories}/{MIN_CATEGORIES_FILLED} categories filled", flush=True)
-                continue
-            filtered_steps.append(step)
-        speculated_steps = filtered_steps
+    
 
     risk_ordered_indices, _ = order_by_risk(
         speculated_steps, state.get("risk_profile", {})

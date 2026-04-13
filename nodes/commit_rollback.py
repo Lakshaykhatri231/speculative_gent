@@ -38,8 +38,12 @@ Reply with EXACTLY this action on the first line and nothing else:
 
 
 def _should_allow_planner(notebook: dict, days: int, step_n: int) -> bool:
-    filled_categories = sum(1 for key in ("flights", "hotels", "restaurants", "attractions", "distances")
-                            if len(notebook.get(key, [])) > 0)
+    filled_categories = 0
+    for key in ("flights", "hotels", "restaurants", "attractions", "distances"):
+        has_data     = len(notebook.get(key, [])) > 0
+        was_attempted = notebook.get(f"_attempted_{key}", False)
+        if has_data or was_attempted:
+            filled_categories += 1
     return filled_categories >= MIN_CATEGORIES_FILLED or step_n >= MAX_STEPS - 3
 
 
@@ -148,39 +152,9 @@ def commit_rollback_node(state: AgentState) -> dict:
         # ── PLANNER GATE ──────────────────────────────────────────────────────
         if action_type == "Planner" or result == "PLANNER_CALLED":
             if not _should_allow_planner(notebook, days, step_n):
-                nb_count   = len(notebook.get("__entries__", []))
-                min_needed = MIN_NOTEBOOK_ENTRIES
-                fallback   = _get_fallback_action(notebook, state["query"],
-                                                  days, org, dest)
-                fallback_result = execute_tool(fallback, notebook)
-                scratchpad += (
-                    f"\nThought {step_n}: Need more data first "
-                    f"({nb_count}/{min_needed} entries). Using "
-                    f"{parse_action(fallback)[0]}.\n"
-                    f"Action {step_n}: {fallback}\n"
-                    f"Observation {step_n}: {str(fallback_result)[:500]}"
-                )
-                step_times.append(time.time() - start_time)
-                step_n += 1
-                total  += 1
-                notebook["_last_result"] = fallback_result
-                fallback_type, fallback_arg = parse_action(fallback)
-                if fallback_type not in ("NotebookWrite", "Planner") and fallback_result:
-                    new_entries = _parse_tool_result_to_entries(fallback_type, fallback_arg, fallback_result)
-                    category_map = {
-                        "flight":     "flights",
-                        "hotel":      "hotels",
-                        "restaurant": "restaurants",
-                        "attraction": "attractions",
-                        "distance":   "distances",
-                    }
-                    for entry in new_entries:
-                        cat = entry.get("category", "")
-                        notebook_key = category_map.get(cat)
-                        if notebook_key:
-                            notebook[notebook_key].append(entry)
-                    print(f"[AUTO_COMMIT_FALLBACK] {fallback_type} produced {len(new_entries)} structured entries", flush=True)
+                print(f"[PLANNER_GATE2] premature Planner dropped — {sum(1 for key in ('flights','hotels','restaurants','attractions','distances') if len(notebook.get(key,[])) > 0)}/{MIN_CATEGORIES_FILLED} categories filled", flush=True)
                 continue
+
 
             # Enough data — generate plan
             set_query_context(state.get("query_idx", -1))
@@ -220,6 +194,10 @@ def commit_rollback_node(state: AgentState) -> dict:
                 if notebook_key:
                     notebook[notebook_key].append(entry)
             print(f"[AUTO_COMMIT] {action_type} produced {len(new_entries)} structured entries", flush=True)
+            if len(new_entries) == 0 and action_type in ("FlightSearch", "AccommodationSearch", "RestaurantSearch", "AttractionSearch", "GoogleDistanceMatrix"):
+                cat_key = {"FlightSearch": "flights", "AccommodationSearch": "hotels", "RestaurantSearch": "restaurants", "AttractionSearch": "attractions", "GoogleDistanceMatrix": "distances"}[action_type]
+                notebook[f"_attempted_{cat_key}"] = True
+                print(f"[EMPTY_CATEGORY] {action_type} returned 0 entries — marking {cat_key} as attempted", flush=True)
 
 
     filled_categories = sum(1 for key in ("flights", "hotels", "restaurants", "attractions", "distances")
@@ -314,6 +292,10 @@ def commit_rollback_node(state: AgentState) -> dict:
                             notebook[notebook_key].append(entry)
                     notebook["_last_result"] = correct_result
                     print(f"[AUTO_COMMIT_ROLLBACK] {action_type} produced {len(new_entries)} structured entries", flush=True)
+                    if len(new_entries) == 0 and action_type in ("FlightSearch", "AccommodationSearch", "RestaurantSearch", "AttractionSearch", "GoogleDistanceMatrix"):
+                        cat_key = {"FlightSearch": "flights", "AccommodationSearch": "hotels", "RestaurantSearch": "restaurants", "AttractionSearch": "attractions", "GoogleDistanceMatrix": "distances"}[action_type]
+                        notebook[f"_attempted_{cat_key}"] = True
+                        print(f"[EMPTY_CATEGORY] {action_type} returned 0 entries — marking {cat_key} as attempted", flush=True)
 
                 scratchpad, step_n, step_times, hits, total = _commit_step(
                     correct_action, correct_result, notebook,

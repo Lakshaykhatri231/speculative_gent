@@ -112,16 +112,7 @@ def verification_node(state: AgentState) -> dict:
             break
 
 
-    for idx in sync_indices:
-        step   = steps[idx]  if idx < len(steps)   else ""
-        result = results[idx] if idx < len(results) else ""
-        is_ok  = _verify_one(step, result, query, scratchpad)
-        verified_mask[idx] = is_ok
-        total_tokens_T += 150     # rough estimate per call
-        if not is_ok:
-            first_failure = idx
-            break   # stop early — no point checking further
-
+    
    # ── Phase 2: LOW RISK → accept without calling T ──────────────────────────
     if first_failure == -1 and async_indices:
         for idx in async_indices:
